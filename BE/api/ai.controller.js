@@ -63,17 +63,18 @@ export const geminiChat = TryCatch(async (req, res) => {
       const response = await axios.post(
         'https://api.groq.com/openai/v1/chat/completions',
         {
-          model: 'llama-3.3-70b-versatile',
+          model: 'qwen/qwen3.8-27b',
           messages: [
             { role: 'system', content: SYSTEM_PROMPT },
             ...history.map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content })),
             { role: 'user', content: message },
           ],
-          max_tokens: 500,
+          max_tokens: 800,
         },
         { headers: { Authorization: `Bearer ${groqKey}` } }
       );
-      return res.json({ success: true, reply: response.data.choices[0].message.content, provider: 'Groq' });
+      const reply = response.data.choices[0]?.message?.content;
+      return res.json({ success: true, reply, provider: 'Groq' });
     }
   } catch (error) {
     console.warn('⚠️ Groq fallback triggered:', error.response?.data || error.message);
